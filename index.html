@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'illa de les paraules</title>
+<style>
+:root{--mar:#d7f0f7;--tinta:#1f2a52;--paper:#fff;--coral:#ff6b5e;--sol:#ffc933;--verd:#1f9d6b;--lila:#6c5ce7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--mar);color:var(--tinta);font:20px/1.45 "Chalkboard SE","Comic Neue","Trebuchet MS",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px 16px 48px}
+h1{font-size:2rem;margin:8px 0;text-align:center}
+h2{font-size:1.35rem;margin:0 0 6px}
+.sub{text-align:center;margin:0 0 18px}
+button{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--paper);border:3px solid var(--tinta);border-radius:16px;padding:10px 18px;box-shadow:0 4px 0 var(--tinta);min-height:52px}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--tinta)}
+button:disabled{cursor:default;opacity:.55}
+button:focus-visible{outline:4px solid var(--lila);outline-offset:3px}
+.mapa{display:block;width:100%;max-width:600px;margin:0 auto;background:#7fd0e8;border:3px solid var(--tinta);border-radius:24px}
+.mapa text{font-family:inherit;text-anchor:middle;fill:var(--tinta);font-weight:bold}
+.node{cursor:pointer;outline:none}
+.node:focus-visible circle{stroke:var(--lila);stroke-width:9}
+.node.tancat{cursor:default}
+.ara{animation:batec 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes batec{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.ara{animation:none}}
+.estrelles{letter-spacing:3px;color:#d99a00}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.card{background:var(--paper);border:3px solid var(--tinta);border-radius:24px;padding:22px 18px;box-shadow:0 8px 0 rgba(31,42,82,.18)}
+.ajuda{margin:0 0 18px;opacity:.85;font-size:1rem}
+.frase{font-size:1.5rem;margin:12px 0 20px;text-align:center}
+.fila{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0}
+.error{background:#ffd9d4;border-color:var(--coral)}
+.chip{background:#eef0ff}
+.sel{background:var(--sol)}
+.buit{min-width:48px;padding:4px 10px;border-style:dashed;background:#fffbea;vertical-align:middle;margin:4px}
+.gran{font-size:2.4rem;text-align:center;margin:10px 0}
+.msg{min-height:2.9em;text-align:center;font-weight:bold;margin:14px 0 6px}
+.be{color:var(--verd)} .malament{color:#c2362b}
+.principal{background:var(--coral);color:#1a1030;font-weight:bold}
+.centre{text-align:center}
+.progres{height:14px;background:#fff;border:2px solid var(--tinta);border-radius:9px;overflow:hidden;flex:1}
+.progres i{display:block;height:100%;background:var(--verd)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById('app');
+const $ = (tag, props = {}, ...fills) => { const e = Object.assign(document.createElement(tag), props); e.append(...fills.flat()); return e; };
+const barreja = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const tria = (a, n) => barreja(a).slice(0, n);
+
+/* ---------- Continguts (es poden ampliar fàcilment) ---------- */
+const ORDRE = [
+ ['gat','vaca','abella','lleó','peix'], ['taula','cadira','llit','armari','sofà'],
+ ['poma','maduixa','pera','cirera','plàtan'], ['sol','lluna','estrella','núvol','arc'],
+ ['Marta','Joan','Laia','Pol','Aina'], ['llibre','goma','llapis','regle','motxilla'],
+ ['casa','camí','cel','cim','cuc'], ['pilota','pala','porta','peu','pi']
+];
+// [frase, resposta correcta, l'altra opció]
+const NOMS = [
+ ['La capital de Catalunya és ___.','Barcelona','Girona'], ['El meu ___ borda quan truquen a la porta.','gos','gat'],
+ ['A la nit, al cel es veu la ___.','lluna','taula'], ['El riu ___ passa per Lleida.','Segre','Ter'],
+ ['Per escriure faig servir un ___.','llapis','plat'], ['La muntanya de ___ té unes roques molt rodones.','Montserrat','Montjuïc'],
+ ['La mestra escriu a la ___.','pissarra','finestra'], ['El patró de Catalunya és Sant ___.','Jordi','Joan'],
+ ['Per Sant Jordi es regalen llibres i ___.','roses','sabates'], ['A l\'estiu ens banyem al mar ___.','Mediterrani','Cantàbric']
+];
+const ADJ = [
+ ['El gat negre dorm al sofà tou.',['negre','tou']], ['La nena alegre porta una motxilla vermella.',['alegre','vermella']],
+ ['Tinc un llapis llarg i una goma petita.',['llarg','petita']], ['El pallasso divertit té el nas gros.',['divertit','gros']],
+ ['La sopa calenta és molt bona.',['calenta','bona']], ['Els arbres alts fan una ombra fresca.',['alts','fresca']],
+ ['El meu avi és simpàtic i pacient.',['simpàtic','pacient']], ['L\'elefant enorme beu aigua neta.',['enorme','neta']]
+];
+// [singular, plural correcte, plural mal escrit]
+const PLURALS = [['gat','gats','gates'],['casa','cases','casas'],['taula','taules','taulas'],['flor','flors','flores'],['peix','peixos','peixs'],['braç','braços','braçs'],['nas','nassos','nasos'],['gos','gossos','gosos'],['vaca','vaques','vaces'],['formiga','formigues','formiges'],['platja','platges','platjes'],['llengua','llengües','llengues'],['plaça','places','plaçes'],['mà','mans','màs'],['camió','camions','camiós'],['germà','germans','germàs'],['pastís','pastissos','pastisos'],['autobús','autobusos','autobussos'],['taronja','taronges','taronjes'],['maduixa','maduixes','maduixas'],['boca','boques','boces'],['peu','peus','peues']];
+// [frase, posició de la paraula equivocada, paraula correcta, l'altra opció]
+const ERRORS = [
+ ['La gos és molt petit.',0,'El','Els'], ['Els nenes estan contentes.',0,'Les','La'],
+ ['Tinc dos gat blancs.',2,'gats','gates'], ['La meva germana és molt alt.',5,'alta','altes'],
+ ['Les flors són vermell.',3,'vermelles','vermells'], ['A la cuina hi ha un taula rodona.',5,'una','unes'],
+ ['El cotxes nous corren molt.',0,'Els','Les'], ['Aquesta llibre és divertit.',0,'Aquest','Aquests'],
+ ['Les meves sabates són brut.',4,'brutes','bruts']
+];
+const COMPARA = [
+ ['Lent com un…','cargol',['llamp','coet']], ['Blanc com la…','neu',['nit','herba']],
+ ['Dolç com la…','mel',['sal','llimona']], ['Fort com un…','roure',['paper','fil']],
+ ['Llest com una…','guineu',['pedra','sabata']], ['Vermell com un…','tomàquet',['núvol','enciam']],
+ ['Lleuger com una…','ploma',['roca','muntanya']], ['Fred com el…','gel',['foc','forn']],
+ ['Negre com el…','carbó',['cotó','iogurt']], ['Ràpid com un…','llamp',['cargol','arbre']]
+];
+const HAC = [['⏰','','ora',1],['❄️','','ivern',1],['👨','','ome',1],['🥕','','ort',1],['🌿','','erba',1],['🏨','','otel',1],['🚁','','elicòpter',1],['🦛','','ipopòtam',1],['📅','a','ir',1],['🚫','pro','ibit',1],
+ ['🥚','','ou',0],['👁️','','ull',0],['🦴','','os',0],['🪽','','ala',0],['🏝️','','illa',0],['👂','','orella',0],['🌳','','arbre',0],['💅','','ungla',0]];
+const COMES = [
+ ['A la motxilla porto llibres','llapis','colors','un entrepà.'], ['Al zoo he vist lleons','girafes','micos','elefants.'],
+ ['M\'agraden les maduixes','les peres','els plàtans','les cireres.'], ['En Pau corre','salta','riu','canta.'],
+ ['Per fer el pastís necessitem farina','ous','sucre','llet.'], ['A la granja hi ha vaques','porcs','gallines.'],
+ ['La bandera és blanca','verda','blava.']
+];
+const SINANT = [
+ ['S','content','alegre',['trist','enfadat']], ['S','bonic','maco',['lleig','brut']], ['S','començar','iniciar',['acabar','dormir']],
+ ['S','ràpid','veloç',['lent','gras']], ['S','casa','llar',['carrer','cotxe']], ['S','parlar','xerrar',['callar','córrer']],
+ ['S','mirar','observar',['saltar','menjar']], ['A','gran','petit',['enorme','alt']], ['A','calent','fred',['tebi','dolç']],
+ ['A','obrir','tancar',['entrar','pintar']], ['A','net','brut',['polit','nou']], ['A','ple','buit',['gros','rodó']],
+ ['A','fàcil','difícil',['senzill','divertit']], ['A','dia','nit',['matí','sol']]
+];
+const ARTICLES = [
+ ['___ nena llegeix un conte.','La',['El','Les']], ['___arbre del parc és molt alt.','L\'',['El','La']],
+ ['Anem ___ parc a jugar.','al',['del','el']], ['Aquesta és la pilota ___ nen.','del',['al','el']],
+ ['___ ocells canten al matí.','Els',['Les','El']], ['Passegem ___ bosc.','pel',['dels','els']],
+ ['Donem menjar ___ ànecs.','als',['al','les']], ['Les joguines ___ nens són a la caixa.','dels',['del','als']],
+ ['___ flors fan bona olor.','Les',['Els','La']], ['Hem caminat ___ camins de muntanya.','pels',['pel','les']],
+ ['___escola obre a les nou.','L\'',['La','El']]
+];
+const R_FORTA = ['roda','gerro','carro','rosa','torre','guitarra','somriure','rellotge','terra','Enric','sorra','ratolí'];
+const R_SUAU = ['pera','cara','aranya','girafa','lloro','farina','tisores','corona','taronja','ulleres','mirall','xocolatera'];
+
+/* ---------- Motor ---------- */
+let punts = {};
+try { punts = JSON.parse(localStorage.getItem('illa-paraules')) || {}; } catch (e) {}
+
+function opcions(llista) {
+  let valor = null;
+  const botons = llista.map(t => $('button', { textContent: t, onclick: e => { valor = t; botons.forEach(b => b.classList.toggle('sel', b === e.currentTarget)); } }));
+  return { el: $('div', { className: 'fila' }, botons), get: () => valor };
+}
+
+/* Cada pregunta retorna: {el, comprova() -> true/false/null (incompleta), solucio, pista?} */
+const NIVELLS = [
+ { id: 'abc', ico: '🔤', nom: 'Ordre alfabètic', ajuda: 'Toca les paraules en ordre alfabètic. Si t\'equivoques, toca-la a la resposta per treure-la.',
+   preguntes: () => tria(ORDRE, 5).map(g => {
+     const ok = [...g].sort((a, b) => a.localeCompare(b, 'ca'));
+     const triades = [], banc = $('div', { className: 'fila' }), resposta = $('div', { className: 'fila' }), paraules = barreja(g);
+     const pinta = () => {
+       banc.replaceChildren(...paraules.filter(p => !triades.includes(p)).map(p => $('button', { className: 'chip', textContent: p, onclick: () => { triades.push(p); pinta(); } })));
+       resposta.replaceChildren(...triades.map((p, i) => $('button', { className: 'sel', textContent: (i + 1) + '. ' + p, onclick: () => { triades.splice(i, 1); pinta(); } })));
+     };
+     pinta();
+     return { el: $('div', {}, banc, $('div', { className: 'centre', textContent: '⬇️ La teva llista' }), resposta),
+       comprova: () => triades.length < g.length ? null : triades.join() === ok.join(), solucio: ok.join(', ') };
+   }) },
+ { id: 'noms', ico: '🏷️', nom: 'Noms comuns i propis', ajuda: 'Tria la paraula que completa la frase. Els noms propis comencen amb majúscula!',
+   preguntes: () => tria(NOMS, 6).map(([f, ok, mal]) => {
+     const o = opcions(barreja([ok, mal]));
+     const tipus = ok[0] === ok[0].toUpperCase() ? 'nom propi' : 'nom comú';
+     return { el: $('div', {}, $('p', { className: 'frase', textContent: f }), o.el), intents: 1,
+       comprova: () => o.get() === null ? null : o.get() === ok, premi: `«${ok}» és un ${tipus}.`, solucio: `${ok} (${tipus})` };
+   }) },
+ { id: 'adj', ico: '🎨', nom: 'Els adjectius', ajuda: 'Marca tots els adjectius: les paraules que diuen com és una cosa o una persona.',
+   preguntes: () => tria(ADJ, 5).map(([f, ok]) => {
+     const botons = f.replace(/\.$/, '').split(' ').map(p => $('button', { textContent: p, onclick: e => e.currentTarget.classList.toggle('sel') }));
+     return { el: $('div', { className: 'fila' }, botons),
+       comprova: () => { const m = botons.filter(b => b.classList.contains('sel')).map(b => b.textContent); return !m.length ? null : m.length === ok.length && ok.every(x => m.includes(x)); },
+       solucio: ok.join(' i ') };
+   }) },
+ { id: 'plural', ico: '👯', nom: 'El plural', ajuda: 'Quin plural està ben escrit?',
+   preguntes: () => tria(PLURALS, 8).map(([sing, ok, mal]) => {
+     const o = opcions(barreja([ok, mal]));
+     return { el: $('div', {}, $('div', { className: 'gran', textContent: 'un/una ' + sing }), $('p', { className: 'frase', textContent: 'molts/moltes…' }), o.el), intents: 1,
+       comprova: () => o.get() === null ? null : o.get() === ok, solucio: ok };
+   }) },
+ { id: 'errors', ico: '🕵️', nom: 'Caça l\'error', ajuda: 'Primer toca la paraula que està malament. Després tria la paraula correcta!',
+   preguntes: () => tria(ERRORS, 6).map(([f, pos, ok, mal]) => {
+     const o = opcions(barreja([ok, mal])), mots = f.replace(/\.$/, '').split(' ');
+     const bona = mots.map((m, i) => i === pos ? ok : m).join(' ') + '.';
+     const avis = $('p', { className: 'centre', textContent: '🔎 On és l\'error?' });
+     let trobat = false, fallada = false;
+     avis.setAttribute('role', 'status');
+     o.el.hidden = true;
+     const botons = mots.map((m, i) => $('button', { textContent: m, onclick: e => {
+       if (trobat) return;
+       if (i !== pos) { fallada = true; e.currentTarget.disabled = true; avis.textContent = 'Aquesta paraula està bé. Busca\'n una altra!'; return; }
+       trobat = true; e.currentTarget.classList.add('error'); o.el.hidden = false;
+       avis.textContent = 'Molt bé, l\'has trobat! Quina paraula hi va?';
+     } }));
+     return { el: $('div', {}, $('div', { className: 'fila' }, botons), avis, o.el), intents: 1, fallada: () => fallada,
+       comprova: () => o.get() === null ? null : o.get() === ok, premi: bona, solucio: bona };
+   }) },
+ { id: 'comp', ico: '⚖️', nom: 'Comparacions', ajuda: 'Completa la comparació.',
+   preguntes: () => tria(COMPARA, 6).map(([f, ok, mal]) => {
+     const o = opcions(barreja([ok, ...mal]));
+     return { el: $('div', {}, $('p', { className: 'frase', textContent: f }), o.el), comprova: () => o.get() === null ? null : o.get() === ok, solucio: f.replace('…', ' ' + ok) };
+   }) },
+ { id: 'h', ico: '🤫', nom: 'Amb H o sense?', ajuda: 'La paraula porta H?',
+   preguntes: () => barreja([...tria(HAC.filter(x => x[3]), 5), ...tria(HAC.filter(x => !x[3]), 3)]).map(([ico, abans, despres, h]) => {
+     const o = opcions(['H', 'res']);
+     return { el: $('div', {}, $('div', { className: 'gran', textContent: ico + '  ' + abans + '_' + despres }), o.el),
+       comprova: () => o.get() === null ? null : (o.get() === 'H') === !!h, solucio: abans + (h ? 'h' : '') + despres };
+   }) },
+ { id: 'comes', ico: '✏️', nom: 'Comes i «i»', ajuda: 'Toca cada requadre per posar-hi una coma (,) o una «i».',
+   preguntes: () => tria(COMES, 5).map(parts => {
+     const buits = parts.slice(1).map(() => $('button', { className: 'buit', textContent: '?', onclick: e => { const b = e.currentTarget; b.textContent = b.textContent === ',' ? 'i' : ','; } }));
+     const ok = buits.map((_, i) => i === buits.length - 1 ? 'i' : ',');
+     return { el: $('p', { className: 'frase' }, parts.map((p, i) => i < buits.length ? [p + ' ', buits[i], ' '] : [p]).flat()),
+       comprova: () => buits.some(b => b.textContent === '?') ? null : buits.every((b, i) => b.textContent === ok[i]),
+       solucio: parts.slice(0, -1).join(', ') + ' i ' + parts.at(-1) };
+   }) },
+ { id: 'sin', ico: '🔁', nom: 'Sinònims i antònims', ajuda: 'Sinònim: vol dir el mateix. Antònim: vol dir el contrari.',
+   preguntes: () => tria(SINANT, 7).map(([t, p, ok, mal]) => {
+     const o = opcions(barreja([ok, ...mal]));
+     return { el: $('div', {}, $('p', { className: 'frase', textContent: (t === 'S' ? '🟰 Busca el SINÒNIM de' : '↔️ Busca l\'ANTÒNIM de') }), $('div', { className: 'gran', textContent: p }), o.el),
+       comprova: () => o.get() === null ? null : o.get() === ok, solucio: ok };
+   }) },
+ { id: 'art', ico: '🧩', nom: 'Articles i contraccions', ajuda: 'Tria la peça que completa l\'oració.',
+   preguntes: () => tria(ARTICLES, 7).map(([f, ok, mal]) => {
+     const o = opcions(barreja([ok, ...mal]));
+     return { el: $('div', {}, $('p', { className: 'frase', textContent: f }), o.el), comprova: () => o.get() === null ? null : o.get() === ok, solucio: f.replace('___', ok) };
+   }) },
+ { id: 'r', ico: '🦁', nom: 'La R forta o suau', ajuda: 'Digues la paraula en veu alta. La R sona forta (com a «roda») o suau (com a «pera»)?',
+   preguntes: () => barreja([...tria(R_FORTA, 5).map(p => [p, 'forta']), ...tria(R_SUAU, 5).map(p => [p, 'suau'])]).map(([p, ok]) => {
+     const o = opcions(['🦁 forta', '🪶 suau']);
+     return { el: $('div', {}, $('div', { className: 'gran', textContent: p }), o.el), comprova: () => o.get() === null ? null : o.get().endsWith(ok), solucio: p + ' → R ' + ok };
+   }) }
+];
+
+const estrelles = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+
+const PUNTS_MAPA = [[135,800],[310,825],[460,740],[320,660],[150,630],[130,490],[290,450],[455,500],[465,350],[300,300],[190,185]];
+const CURTS = ['Abecedari','Noms','Adjectius','Plural','Errors','Comparacions','La H','Comes i «i»','Sinònims','Articles','La R'];
+let posicio = null, totObert = false, animacio = 0;
+const obert = i => totObert || i === 0 || !!punts[NIVELLS[i].id] || !!punts[NIVELLS[i - 1].id];
+const seguentPendent = () => { const i = NIVELLS.findIndex(n => !punts[n.id]); return i < 0 ? NIVELLS.length - 1 : i; };
+const tram = i => { const [x1, y1] = PUNTS_MAPA[i], [x2, y2] = PUNTS_MAPA[i + 1], dx = x2 - x1, dy = y2 - y1;
+  const c = i % 2 ? 28 : -28, l = Math.hypot(dx, dy); return `M${x1} ${y1} Q${(x1 + x2) / 2 - dy / l * c} ${(y1 + y2) / 2 + dx / l * c} ${x2} ${y2}`; };
+
+function camina(svg, desti, despres) {
+  cancelAnimationFrame(animacio);
+  const nina = svg.querySelector('#nina'), pas = desti > posicio ? 1 : -1;
+  const posa = (x, y) => nina.setAttribute('transform', `translate(${x} ${y})`);
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const avanca = () => {
+    if (posicio === desti || quiet) { posicio = desti; posa(...PUNTS_MAPA[desti]); despres?.(); return; }
+    const cami = svg.querySelector('#t' + Math.min(posicio, posicio + pas)), llarg = cami.getTotalLength();
+    let inici;
+    const quadre = t => {
+      if (!nina.isConnected) return;
+      inici ??= t;
+      const p = Math.min((t - inici) / 450, 1), pt = cami.getPointAtLength(llarg * (pas > 0 ? p : 1 - p));
+      posa(pt.x, pt.y - Math.abs(Math.sin(p * Math.PI * 2)) * 12);
+      if (p < 1) animacio = requestAnimationFrame(quadre); else { posicio += pas; avanca(); }
+    };
+    animacio = requestAnimationFrame(quadre);
+  };
+  avanca();
+}
+
+function mapa() {
+  const total = NIVELLS.reduce((s, n) => s + (punts[n.id] || 0), 0), fet = NIVELLS.every(n => punts[n.id]);
+  posicio ??= seguentPendent();
+  const deco = (e, x, y, mida = 38) => `<text x="${x}" y="${y}" font-size="${mida}" aria-hidden="true">${e}</text>`;
+  const illa = 'M175 70C290 25 350 105 450 90S580 170 550 270S600 420 545 500S590 700 535 790S400 915 295 895S110 915 65 825S95 700 55 610S20 450 60 380S45 260 105 210S90 105 175 70Z';
+  const camins = PUNTS_MAPA.slice(1).map((_, i) => `<path id="t${i}" d="${tram(i)}" fill="none" stroke="#d9a866" stroke-width="22" stroke-linecap="round"/><path d="${tram(i)}" fill="none" stroke="${punts[NIVELLS[i].id] ? '#ff6b5e' : '#fff3d1'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>`).join('');
+  const nodes = NIVELLS.map((n, i) => {
+    const [x, y] = PUNTS_MAPA[i], lliure = obert(i), st = punts[n.id] || 0;
+    return `<g class="node${lliure ? '' : ' tancat'}" data-i="${i}" role="button" tabindex="${lliure ? 0 : -1}" aria-disabled="${!lliure}" aria-label="${n.nom}${lliure ? ', ' + st + ' estrelles' : ', tancat'}">
+      <g class="${i === seguentPendent() && !fet ? 'ara' : ''}"><circle cx="${x}" cy="${y}" r="39" fill="${st ? '#ffc933' : lliure ? '#fff' : '#b9c2c9'}" stroke="#1f2a52" stroke-width="5"/>
+      <text x="${x}" y="${y + 13}" font-size="36">${lliure ? n.ico : '🔒'}</text></g>
+      <rect x="${x - 72}" y="${y + 41}" width="144" height="${st ? 48 : 28}" rx="12" fill="#fff" opacity=".92"/>
+      <text x="${x}" y="${y + 62}" font-size="21">${CURTS[i]}</text>${st ? `<text x="${x}" y="${y + 83}" font-size="21" style="fill:#b87d00">${estrelles(st)}</text>` : ''}</g>`;
+  }).join('');
+  const caixa = $('div');
+  caixa.innerHTML = `<svg class="mapa" viewBox="0 0 600 940" role="group" aria-label="Mapa de l'illa">
+    <path d="${illa}" fill="none" stroke="#b5e6f4" stroke-width="44"/>
+    <path d="${illa}" fill="#8ccf6a" stroke="#f6dc96" stroke-width="24"/>
+    <ellipse cx="300" cy="560" rx="62" ry="30" fill="#7fd0e8" stroke="#f6dc96" stroke-width="7"/>
+    <path d="M255 220L350 80L445 220Z" fill="#8d7b6a"/><path d="M318 127L350 80L382 127L364 118L350 132L334 118Z" fill="#fff"/>
+    ${camins}
+    ${deco('🌴',115,300,60)}${deco('🌴',520,660,60)}${deco('🌴',75,730,48)}${deco('🌳',210,370)}${deco('🌳',252,385)}${deco('🌳',385,420)}${deco('🌳',230,735)}${deco('🌲',140,390)}${deco('🌲',505,230)}${deco('🌼',380,755,26)}${deco('🌺',100,575,28)}${deco('🦆',305,570,30)}${deco('🏠',410,610,44)}${deco('🐚',150,875,26)}${deco('🦀',505,825,30)}${deco('⛵',40,150,48)}${deco('🐬',560,60,44)}${deco('🐙',45,915,40)}${deco('🐠',565,900,34)}
+    ${deco(fet ? '👑' : '💰', 110, 150, 52)}
+    ${nodes}
+    <g id="nina" style="pointer-events:none" aria-hidden="true"><text x="0" y="-30" font-size="52">👧</text></g>
+  </svg>`;
+  const svg = caixa.firstElementChild;
+  svg.querySelector('#nina').setAttribute('transform', `translate(${PUNTS_MAPA[posicio]})`);
+  svg.querySelectorAll('.node').forEach(g => {
+    const i = +g.dataset.i;
+    g.onclick = () => { if (obert(i)) camina(svg, i, () => juga(NIVELLS[i])); };
+    g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onclick(); } };
+  });
+  app.replaceChildren(
+    $('h1', { textContent: '🏝️ L\'illa de les paraules' }),
+    $('p', { className: 'sub', textContent: total === NIVELLS.length * 3 ? '🏆 Has aconseguit totes les estrelles! Ets una campiona!' : `Segueix el camí fins al tresor! ⭐ ${total} de ${NIVELLS.length * 3}` }),
+    svg,
+    $('div', { className: 'fila' }, $('button', { textContent: totObert ? '🔒 Seguir el camí' : '🔓 Obrir totes les proves', onclick: () => { totObert = !totObert; mapa(); } })));
+  const nina = svg.querySelector('#nina');
+  const desti = seguentPendent();
+  // Després de superar una prova, la nena avança fins a la següent
+  if (desti === posicio + 1 && punts[NIVELLS[posicio].id]) camina(svg, desti);
+  nina.scrollIntoView({ block: 'center' });
+}
+
+function juga(nivell) {
+  const llista = nivell.preguntes();
+  let k = 0, encerts = 0;
+  const mostra = () => {
+    const q = llista[k];
+    let intents = 0, acabada = false;
+    const msg = $('div', { className: 'msg' });
+    msg.setAttribute('role', 'status');
+    const boto = $('button', { id: 'comprova', className: 'principal', textContent: 'Comprova ✔️' });
+    const seguent = () => { k++; k < llista.length ? mostra() : final(); };
+    boto.onclick = () => {
+      if (acabada) return seguent();
+      const r = q.comprova();
+      if (r === null) { msg.className = 'msg'; msg.textContent = 'Encara et falta respondre 🙂'; return; }
+      if (r) {
+        if (!intents && !q.fallada?.()) encerts++;
+        msg.className = 'msg be'; msg.textContent = tria(['Molt bé! 🎉', 'Genial! 🌟', 'Fantàstic! 🥳', 'Així es fa! 💪'], 1)[0] + (q.premi ? ' ' + q.premi : '');
+      } else if (++intents < (q.intents || 2)) {
+        msg.className = 'msg malament'; msg.textContent = 'Gairebé! Torna-ho a provar.'; return;
+      } else {
+        msg.className = 'msg malament'; msg.textContent = 'La resposta és: ' + q.solucio;
+      }
+      acabada = true;
+      q.el.querySelectorAll('button').forEach(e => e.disabled = true);
+      boto.textContent = 'Següent ➡️'; boto.focus();
+    };
+    const progres = $('div', { className: 'progres' }, $('i'));
+    progres.firstChild.style.width = (k / llista.length * 100) + '%';
+    app.replaceChildren(
+      $('div', { className: 'barra' }, $('button', { textContent: '🏝️ Mapa', onclick: mapa }), progres, $('span', { textContent: `${k + 1}/${llista.length}` })),
+      $('div', { className: 'card' }, $('h2', { textContent: nivell.ico + ' ' + nivell.nom }), $('p', { className: 'ajuda', textContent: nivell.ajuda }), q.el, msg, $('div', { className: 'centre' }, boto)));
+  };
+  const final = () => {
+    const pct = encerts / llista.length, n = pct >= .85 ? 3 : pct >= .6 ? 2 : 1;
+    punts[nivell.id] = Math.max(n, punts[nivell.id] || 0);
+    try { localStorage.setItem('illa-paraules', JSON.stringify(punts)); } catch (e) {}
+    app.replaceChildren($('div', { className: 'card centre' },
+      $('div', { className: 'gran estrelles', textContent: estrelles(n) }),
+      $('h2', { textContent: n === 3 ? 'Increïble!' : n === 2 ? 'Molt bona feina!' : 'Bon intent! Si ho repeteixes, milloraràs.' }),
+      $('p', { textContent: `Has encertat ${encerts} de ${llista.length} a la primera.` }),
+      $('div', { className: 'fila' }, $('button', { textContent: '🔁 Repetir', onclick: () => juga(nivell) }), $('button', { className: 'principal', textContent: '🏝️ Tornar al mapa', onclick: mapa }))));
+  };
+  mostra();
+}
+mapa();
+</script>
+</body>
+</html>
