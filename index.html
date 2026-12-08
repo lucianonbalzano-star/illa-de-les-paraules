@@ -26,6 +26,8 @@ button:focus-visible{outline:4px solid var(--lila);outline-offset:3px}
 .ara{animation:batec 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes batec{50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.ara{animation:none}}
+.nivells{gap:8px;margin:6px 0}
+.nivells button{padding:8px 12px}
 .estrelles{letter-spacing:3px;color:#d99a00}
 .barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .card{background:var(--paper);border:3px solid var(--tinta);border-radius:24px;padding:22px 18px;box-shadow:0 8px 0 rgba(31,42,82,.18)}
@@ -93,12 +95,7 @@ const COMPARA = [
 ];
 const HAC = [['⏰','','ora',1],['❄️','','ivern',1],['👨','','ome',1],['🥕','','ort',1],['🌿','','erba',1],['🏨','','otel',1],['🚁','','elicòpter',1],['🦛','','ipopòtam',1],['📅','a','ir',1],['🚫','pro','ibit',1],
  ['🥚','','ou',0],['👁️','','ull',0],['🦴','','os',0],['🪽','','ala',0],['🏝️','','illa',0],['👂','','orella',0],['🌳','','arbre',0],['💅','','ungla',0]];
-const COMES = [
- ['A la motxilla porto llibres','llapis','colors','un entrepà.'], ['Al zoo he vist lleons','girafes','micos','elefants.'],
- ['M\'agraden les maduixes','les peres','els plàtans','les cireres.'], ['En Pau corre','salta','riu','canta.'],
- ['Per fer el pastís necessitem farina','ous','sucre','llet.'], ['A la granja hi ha vaques','porcs','gallines.'],
- ['La bandera és blanca','verda','blava.']
-];
+const COMES = ['A la motxilla porto llibres, llapis, colors i un entrepà.','Al zoo he vist lleons, girafes, micos i elefants.','M\'agraden les maduixes, les peres, els plàtans i les cireres.','En Pau corre, salta, riu i canta.','Per fer el pastís necessitem farina, ous, sucre i llet.','A la granja hi ha vaques, porcs i gallines.','La bandera és blanca, verda i blava.'];
 const SINANT = [
  ['S','content','alegre',['trist','enfadat']], ['S','bonic','maco',['lleig','brut']], ['S','començar','iniciar',['acabar','dormir']],
  ['S','ràpid','veloç',['lent','gras']], ['S','casa','llar',['carrer','cotxe']], ['S','parlar','xerrar',['callar','córrer']],
@@ -117,6 +114,72 @@ const ARTICLES = [
 const R_FORTA = ['roda','gerro','carro','rosa','torre','guitarra','somriure','rellotge','terra','Enric','sorra','ratolí'];
 const R_SUAU = ['pera','cara','aranya','girafa','lloro','farina','tisores','corona','taronja','ulleres','mirall','xocolatera'];
 
+const MONS = [{ ORDRE, NOMS, ADJ, PLURALS, ERRORS, COMPARA, HAC, COMES, SINANT, ARTICLES, R_FORTA, R_SUAU }];
+/* ---------- Nivells 2 a 5 (el nivell 1 és el de dalt) ---------- */
+const P = t => t.split(' ');
+const H = t => t.split(' ').map(x => { const [ico, a, d, h] = x.split('|'); return [ico, a, d, +h]; });
+
+MONS.push({ // Nivell 2
+ ORDRE: ['porc pop pa peix pi pluja','mel mar mona mico mussol mà','cargol conill ca cérvol cuc cigne','sabata samarreta sucre sofà sol serp','tren taxi tambor tomàquet tulipa tigre','bota bici bandera bufanda branca bec'].map(P),
+ NOMS: [['El meu cosí es diu ___.','Arnau','Berta'],['A la tardor cauen les ___ dels arbres.','fulles','teulades'],['La ciutat de ___ té una catedral al costat del riu Onyar.','Girona','Reus'],['El metge treballa a l\'___.','hospital','estable'],['El riu ___ és el més llarg de Catalunya i fa un delta.','Ebre','Fluvià'],['Per tallar el paper necessito unes ___.','tisores','culleres'],['La meva gata es diu ___ i li agrada dormir.','Nina','gata'],['Al ___ hi ha molts llibres per llegir.','calaix','refugi']],
+ ADJ: [['La tortuga vella camina molt lenta.',['vella','lenta']],['El cel blau estava clar i bonic.',['blau','clar','bonic']],['Les sabates noves són còmodes.',['noves','còmodes']],['Un gos petit i juganer corre pel jardí.',['petit','juganer']],['La meva germana és valenta i curiosa.',['valenta','curiosa']],['El camí estret puja fins a la torre antiga.',['estret','antiga']],['Hem menjat una síndria dolça i fresca.',['dolça','fresca']]],
+ PLURALS: [['cuc','cucs','cuques'],['llapis','llapis','llapissos'],['camisa','camises','camisas'],['pluja','pluges','plujes'],['branca','branques','brances'],['amiga','amigues','amiges'],['mes','mesos','mess'],['tros','trossos','trosos'],['calaix','calaixos','calaixs'],['mitjó','mitjons','mitjós'],['esquirol','esquirols','esquiroles'],['cirera','cireres','cireras']],
+ ERRORS: [['Les nois canten molt bé.',0,'Els','El'],['La meu mare cuina arròs.',1,'meva','meves'],['Tenim tres finestra grans.',2,'finestres','finestras'],['Les pomes estan madur.',3,'madures','madurs'],['El meu germà és molt simpàtica.',5,'simpàtic','simpàtics'],['Hem vist una ocell al balcó.',2,'un','uns'],['Els meus amics són divertida.',4,'divertits','divertides'],['Aquest nena corre molt.',0,'Aquesta','Aquestes']],
+ COMPARA: [['Pesat com un…','elefant',['mosquit','globus']],['Suau com la…','seda',['pedra','sorra']],['Treballador com una…','formiga',['pedra','cadira']],['Tossut com una…','mula',['ploma','flor']],['Verd com l\'…','herba',['or','aigua']],['Dur com una…','pedra',['esponja','flor']],['Groc com un…','canari',['corb','ós']],['Content com un…','gínjol',['mitjó','totxo']]],
+ HAC: H('🐹||àmster|1 🌪️||uracà|1 🛌||amaca|1 🦸||eroi|1 🍔||amburguesa|1 🥬||ortalissa|1 💧||umitat|1 🐝||abella|0 🫒||oli|0 🌊||ona|0 💍||anell|0 🥗||amanida|0 ✈️||avió|0'),
+ COMES: ['Porto una gorra, una tovallola, crema i aigua.','A l\'hort plantem tomàquets, enciams, cebes i pastanagues.','La Júlia dibuixa, pinta, retalla i enganxa.','El meu gos és petit, blanc i juganer.','Hem convidat en Marc, la Laia, en Pol i la Sara.','Per esmorzar prenc llet, torrades i fruita.','A l\'estiu nedo, corro i llegeixo.'],
+ SINANT: [['S','petit','menut',['gros','alt']],['S','enfadat','empipat',['content','cansat']],['S','cotxe','automòbil',['vaixell','tren']],['S','mestre','professor',['alumne','metge']],['S','saltar','botar',['seure','nedar']],['S','por','temor',['alegria','gana']],['A','pujar','baixar',['enfilar','córrer']],['A','nou','vell',['modern','net']],['A','molt','poc',['massa','bastant']],['A','dins','fora',['aquí','sota']],['A','rialles','plors',['jocs','crits']],['A','davant','darrere',['sobre','prop']]],
+ ARTICLES: [['___ avió vola molt alt.','L\'',['El','La']],['Vaig ___ cinema amb el pare.','al',['del','el']],['La porta ___ garatge és vermella.','del',['al','dels']],['___ meves ties viuen a Vic.','Les',['Els','La']],['El tren passa ___ túnel.','pel',['als','els']],['Escrivim una carta ___ avis.','als',['al','les']],['La cua ___ gats és llarga.','dels',['del','als']],['___illa és plena de palmeres.','L\'',['La','El']],['Correm ___ carrers del poble.','pels',['pel','les']]],
+ R_FORTA: P('arròs barret porró ruc remolatxa terrat gorra conreu'),
+ R_SUAU: P('mare pare cirera hora carota sirena paraigua farina')
+});
+
+MONS.push({ // Nivell 3
+ ORDRE: ['porta pot poma pols pont posta','cama camp camí camisa cargol carta','mare mar marró març marieta marit','plat pla plaça planta platja plàtan','sal sabó sac safata sabata sastre','finestra fil figa fira fideu final'].map(P),
+ NOMS: [['La ciutat romana de ___ té un amfiteatre al costat del mar.','Tarragona','Manresa','tarragona'],['Un grup d\'abelles forma un ___.','eixam','ramat','Eixam'],['El massís del ___ és entre Barcelona i Girona.','Montseny','Cadí','montseny'],['Un conjunt d\'ovelles és un ___.','ramat','bosc','Ramat'],['El meu escriptor preferit es diu ___.','Roald','autor','roald'],['A la ___ comprem el pa.','fleca','farmàcia','Fleca'],['França i ___ són països veïns.','Andorra','muntanya','andorra'],['Els vaixells arriben al ___.','port','aeroport','Port']],
+ ADJ: [['El lleó ferotge tenia una cabellera espessa i daurada.',['ferotge','espessa','daurada']],['Aquella casa antiga té un jardí enorme.',['antiga','enorme']],['La nit era fosca, freda i silenciosa.',['fosca','freda','silenciosa']],['Els alumnes atents fan preguntes interessants.',['atents','interessants']],['Vam seguir un sender llarg i perillós.',['llarg','perillós']],['La cuinera amable prepara plats saborosos.',['amable','saborosos']],['Un vent suau movia les fulles seques.',['suau','seques']]],
+ PLURALS: [['pas','passos','pasos','pass'],['gas','gasos','gassos','gass'],['arròs','arrossos','arrosos','arròss'],['país','països','paísos','païssos'],['compàs','compassos','compasos','compàss'],['llaç','llaços','llaçs','llassos'],['peça','peces','peçes','peças'],['taca','taques','taces','tacas'],['aigua','aigües','aigues','aiguas'],['mosca','mosques','mosces','moscas'],['procés','processos','procesos','procéss']],
+ ERRORS: [['Les cotxes vermells són ràpids.',0,'Els','El','La'],['La meva àvia està molt cansat.',5,'cansada','cansats','cansades'],['Els carrers del poble són estretes.',5,'estrets','estreta','estret'],['Vam collir moltes maduixa dolces.',3,'maduixes','maduixas','maduix'],['El problema era molt difícils.',4,'difícil','difícilment','dificultat'],['Aquelles arbres tenen les fulles grogues.',0,'Aquells','Aquell','Aquella'],['La foto és molt bonic.',4,'bonica','bonics','boniques'],['Tinc una amic que viu lluny.',1,'un','uns','unes']],
+ COMPARA: [['Astut com una…','guineu',['gallina','tortuga']],['Manso com un…','xai',['llop','tigre']],['Prim com un…','fideu',['armari','barril']],['Blau com el…','cel',['foc','carbó']],['Sord com una…','tàpia',['orella','campana']],['Vell com l\'anar a…','peu',['cavall','casa']],['Sa com un…','roure',['mocador','constipat']],['Més clar que l\'…','aigua',['fang','ombra']]],
+ HAC: H('📖||istòria|1 🕘||orari|1 🛏️||abitació|1 🧍||umà|1 🐄||erbívor|1 🤹||àbil|1 🧼||igiene|1 🌑||ombra|0 ☀️||estiu|0 🎻||orquestra|0 🎓||universitat|0 🎼||arpa|0 🌸||orquídia|0'),
+ COMES: ['En Nil i l\'Ona juguen a pilota.','A la maleta hi poso pantalons, mitjons, un jersei i el raspall.','Els pirates tenien un mapa, una brúixola i un cofre.','La Mia canta i balla.','Visitarem el castell, el museu, la plaça i el mercat.','El conill és suau, petit i molt ràpid.','Ahir vaig llegir, vaig dibuixar i vaig fer els deures.'],
+ SINANT: [['S','valent','coratjós',['poruc','tranquil']],['S','construir','edificar',['enderrocar','pintar']],['S','respondre','contestar',['preguntar','escoltar']],['S','amagar','ocultar',['mostrar','buscar']],['S','famós','conegut',['estrany','ric']],['S','indret','lloc',['moment','camí']],['A','generós','garrepa',['amable','ric']],['A','guanyar','perdre',['vèncer','jugar']],['A','recordar','oblidar',['pensar','aprendre']],['A','ample','estret',['gran','llarg']],['A','silenci','soroll',['calma','música']],['A','present','absent',['actual','atent']]],
+ ARTICLES: [['___universitat és molt gran.','La',['L\'','El']],['Anem ___hospital a veure l\'avi.','a l\'',['al','del']],['El sostre ___església és molt alt.','de l\'',['del','al']],['___ història que expliques és preciosa.','La',['El','Les']],['___hora del pati és divertida.','L\'',['La','El']],['Hem preguntat ___ veïns.','als',['dels','els']],['El soroll ___ camions em desperta.','dels',['als','del']],['Entra llum ___ finestral.','pel',['pels','la']],['___ ungles s\'han de tallar.','Les',['Els','La']]],
+ R_FORTA: P('honradesa correu pissarra guerra enrenou serralada ferro marró'),
+ R_SUAU: P('muralla farigola madura escarola xeringa gairebé poruc maduresa')
+});
+
+MONS.push({ // Nivell 4
+ ORDRE: ['escola escala escut escata esquena escombra espasa','trac tram trau trena tres tresor tren','carro carrer carretó carta cartró cartell carbó','pi pic pica picot pila pilot pinta','mà màgia mag magrana maig mall malla','col cola colom color colze coll collaret'].map(P),
+ NOMS: [['Un conjunt de músics que toquen junts és una ___.','orquestra','biblioteca','Orquestra'],['El ___ és la serralada que separa Catalunya de França.','Pirineu','Montsec','pirineu'],['Un grup de peixos que neden junts és un ___.','banc','eixam','Banc'],['L\'arquitecte Antoni ___ va dissenyar la Sagrada Família.','Gaudí','Miró','gaudí'],['La pintora de la classe és la ___.','Queralt','pinzell','queralt'],['Moltes oques juntes formen un ___.','estol','ramat','Estol'],['La ciutat de ___ és la capital del Segrià.','Lleida','Tortosa','lleida'],['Per mirar les estrelles fem servir un ___.','telescopi','microscopi','Telescopi']],
+ ADJ: [['El savi ancià explicava llegendes misterioses.',['savi','misterioses']],['Aquell dia plujós vam estar avorrits i inquiets.',['plujós','avorrits','inquiets']],['La papallona acolorida es va posar sobre una flor delicada.',['acolorida','delicada']],['Els bombers valents van apagar un foc intens.',['valents','intens']],['Tenia la mirada trista i el pas feixuc.',['trista','feixuc']],['Un riu cabalós i transparent travessa la vall verda.',['cabalós','transparent','verda']],['La seva resposta va ser breu però encertada.',['breu','encertada']]],
+ PLURALS: [['egua','egües','egues','eguas'],['paraigua','paraigües','paraigues','paraiguas'],['farmàcia','farmàcies','farmàcias','farmàcia'],['esponja','esponges','esponjes','esponjas'],['força','forces','forçes','forças'],['oca','oques','oces','ocas'],['pagès','pagesos','pagessos','pagèsos'],['francès','francesos','francessos','francèsos'],['màniga','mànigues','màniges','mànigas'],['boja','boges','bojes','bojas'],['història','històries','històrias','història']],
+ ERRORS: [['Les mans estaven brutes i fred.',5,'fredes','freds','freda'],['El dents de llet cauen aviat.',0,'Les','Els','La'],['La nena i la seva mare estaven content.',7,'contentes','contents','contenta'],['Els llums de la sala està apagats.',5,'estan','estàs','estem'],['Hem comprat un parell de sabates negre.',6,'negres','negra','negras'],['Aquest cançons són molt alegres.',0,'Aquestes','Aquests','Aquesta'],['Els meu cosins arriben demà.',1,'meus','meva','meves'],['Les olors del bosc eren agradable.',5,'agradables','agradablas','agradablement']],
+ COMPARA: [['Fi com un…','cabell',['tronc','maó']],['Xerraire com una…','cotorra',['tortuga','pedra']],['Brut com un…','porc',['mirall','llençol']],['Fresc com una…','rosa',['sopa','brasa']],['Amarg com la…','fel',['mel','coca']],['Pelat com un…','genoll',['xai','ós']],['Dret com un…','fus',['ganxo','cargol']],['Ple com un…','ou',['colador','pou sec']]],
+ HAC: H('🚗|ve|icle|1 🩹|ad|esiu|1 🔨|sub|asta|1 🖼️|ex|ibició|1 🎉|en|orabona|1 👥|tot|om|1 🧴|alco|ol|1 🥜|cacau|et|0 🍇|ra|ïm|0 🏘️|ve|í|0 🚀|co|et|0 🤝|co|operar|0 🌍|pa|ís|0'),
+ COMES: ['La Berta i en Quim van veure daines, esquirols i un senglar.','Necessitem cartolines, pegament, tisores i retoladors.','El pallasso va saltar, va caure, es va aixecar i va saludar.','Els meus avis tenen gallines, conills, ànecs i una cabra.','A la primavera floreixen els ametllers i els cirerers.','Era una casa vella, gran, fosca i silenciosa.','El pare i la mare preparen el sopar, paren taula i criden els nens.'],
+ SINANT: [['S','enorme','gegantí',['minúscul','pesat']],['S','tranquil','calmat',['nerviós','lent']],['S','obsequi','regal',['premi final','deute']],['S','cercar','buscar',['trobar','perdre']],['S','vorera','voravia',['calçada','pont']],['S','enraonar','conversar',['callar','discutir']],['A','augmentar','disminuir',['créixer','sumar']],['A','permetre','prohibir',['deixar','demanar']],['A','abundant','escàs',['ric','gran']],['A','néixer','morir',['créixer','viure']],['A','orgullós','humil',['valent','content']],['A','lliure','ocupat',['obert','solt']]],
+ ARTICLES: [['___idea de la Clara és genial.','La',['L\'','El']],['___ungla del dit gros s\'ha trencat.','L\'',['La','El']],['Tornem ___institut a peu.','de l\'',['del','al']],['Donarem el premi ___ guanyadora.','a la',['al','a l\'']],['Els colors ___ arc de Sant Martí són bonics.','de l\'',['del','dels']],['Hem passat ___ ponts del riu.','pels',['pel','dels']],['Truquem ___ bombers!','als',['al','els']],['___ unió fa la força.','La',['L\'','El']],['El nom ___ meu carrer és curt.','del',['al','de l\'']]],
+ R_FORTA: P('Israel folre enrajolat corral xerrada torró somrient serrell'),
+ R_SUAU: P('caramel meravella periodista orenga xarop aeroport heroi coratge')
+});
+
+MONS.push({ // Nivell 5
+ ORDRE: ['pastís pastor pasta pastanaga pastilla pastura pastera','capa capçal capsa capell capità capítol capot','conte compte comte conta contrari control contorn','arbre arbust arc arca ardent ardit argila','llum lluna lluç llumí llumenera lluita lluent','bala bàlsam balcó balda balena balla ball'].map(P),
+ NOMS: [['El pic més alt de Catalunya és la ___ d\'Estats.','Pica','pica','Punta'],['Un conjunt d\'illes és un ___.','arxipèlag','istme','Arxipèlag'],['El violoncel·lista Pau ___ era del Vendrell.','Casals','Casal','casals'],['Un bosc d\'alzines és un ___.','alzinar','pinar','Alzinar'],['La capital del Pallars Jussà és ___.','Tremp','Sort','tremp'],['L\'___ de Banyoles té l\'aigua molt tranquil·la.','estany','Estany','embassament'],['L\'escriptora Mercè ___ va escriure «La plaça del Diamant».','Rodoreda','Rosal','rodoreda'],['Un grup de llops és una ___.','llopada','ramada','Llopada']],
+ ADJ: [['L\'enigmàtic viatger portava una capa esfilagarsada i polsosa.',['enigmàtic','esfilagarsada','polsosa']],['Després de la llarga caminada estàvem exhausts però satisfets.',['llarga','exhausts','satisfets']],['La neu immaculada cobria els cims escarpats.',['immaculada','escarpats']],['El científic perseverant va fer una descoberta extraordinària.',['perseverant','extraordinària']],['Aquella melodia dolça i melangiosa em va deixar pensatiu.',['dolça','melangiosa','pensatiu']],['Un núvol amenaçador va enfosquir la platja deserta.',['amenaçador','deserta']],['La guineu prudent observava les gallines distretes.',['prudent','distretes']]],
+ PLURALS: [['temps','temps','tempsos','temses'],['globus','globus','globusos','globussos'],['cactus','cactus','cactusos','cactussos'],['matalàs','matalassos','matalasos','matalàs'],['permís','permisos','permissos','permís'],['gimnàs','gimnasos','gimnassos','gimnàs'],['ingrés','ingressos','ingresos','ingrés'],['rus','russos','rusos','rus'],['os','ossos','osos','os'],['dilluns','dilluns','dillunsos','dillunses'],['atles','atles','atlesos','atlessos']],
+ ERRORS: [['Les claus de casa són nous.',5,'noves','nova','nou'],['El pati i la classe són netes.',6,'nets','neta','net'],['Les anàlisis van ser molt llargs.',5,'llargues','llarga','llarg'],['Hi havia massa persona al carrer.',3,'persones','personas','persons'],['El senyals de trànsit són clars.',0,'Els','La','Les'],['Aquella equip juga molt bé.',0,'Aquell','Aquells','Aquelles'],['La calor era insuportable i sec.',5,'seca','secs','seques'],['Els meus germans i jo estan contents.',5,'estem','estic','estàs']],
+ COMPARA: [['Magre com un…','clau',['bou','coixí']],['Mudat com un…','pinzell',['drap','sac']],['Trempat com un…','gínjol',['paraigua','rellotge']],['Fort com un…','toro',['mosquit','fil']],['Més lent que una…','tortuga',['llebre','fletxa']],['Més content que unes…','pasqües',['pluges','pedres']],['Tranquil com una bassa d\'…','oli',['sorra','foc']],['Blanc com el…','guix',['sutge','fang']]],
+ HAC: H('🔁|ales|ores|1 🏥|re|abilitar|1 🫁|in|alar|1 🎣||am|1 🚩||issar|1 🚁||èlix|1 🎵||armònica|1 ⛪||ermita|0 ✈️|a|eroport|0 🦪||ostra|0 🌿||orenga|0 🏜️||oasi|0 🦆||ànec|0'),
+ COMES: ['La Laura, en Biel i jo vam portar entrepans, fruita i cantimplores.','Primer ens vam llevar, vam esmorzar, vam agafar la motxilla i vam sortir.','Els exploradors, cansats i afamats, van muntar la tenda.','Al mercat venen peix, carn, verdures, formatges i mel.','El cel era gris, el vent bufava i les onades creixien.','Vull un gelat de maduixa i un altre de vainilla.','En Roc estudia anglès, toca el piano, fa natació i encara té temps de jugar.'],
+ SINANT: [['S','astorat','sorprès',['avorrit','enfadat']],['S','enllestir','acabar',['començar','netejar']],['S','xafogor','calor',['fred','pluja']],['S','esverat','alterat',['adormit','serè']],['S','manyac','afectuós',['esquerp','tossut']],['S','albirar','veure',['sentir','tocar']],['A','diligent','mandrós',['ràpid','atent']],['A','prudent','temerari',['assenyat','tímid']],['A','escalfar','refredar',['bullir','cremar']],['A','antic','modern',['vell','rar']],['A','alabar','criticar',['felicitar','admirar']],['A','fecund','estèril',['ric','verd']]],
+ ARTICLES: [['___ índex del llibre és al final.','L\'',['La','Els']],['___ herba és mullada.','L\'',['La','El']],['___ intel·ligència s\'entrena.','La',['L\'','El']],['El gust ___ aigua de la font és bo.','de l\'',['del','de la']],['He donat les gràcies ___ àvia.','a l\'',['al','a la']],['La llum es filtra ___ escletxes.','per les',['pels','pel']],['Els pètals ___ roses són suaus.','de les',['dels','del']],['___ hivern fa fred.','A l\'',['Al','A la']],['Parlem ___ alumnes nous.','als',['al','a les']]],
+ R_FORTA: P('subratllar israelià malrotar enraonament desratització enrampada barraca irreal'),
+ R_SUAU: P('aritmètica ironia literatura paradís perillós eruga oratge baralla')
+});
+let mon = 0, D = MONS[0];
+
 /* ---------- Motor ---------- */
 let punts = {};
 try { punts = JSON.parse(localStorage.getItem('illa-paraules')) || {}; } catch (e) {}
@@ -130,7 +193,7 @@ function opcions(llista) {
 /* Cada pregunta retorna: {el, comprova() -> true/false/null (incompleta), solucio, pista?} */
 const NIVELLS = [
  { id: 'abc', ico: '🔤', nom: 'Ordre alfabètic', ajuda: 'Toca les paraules en ordre alfabètic. Si t\'equivoques, toca-la a la resposta per treure-la.',
-   preguntes: () => tria(ORDRE, 5).map(g => {
+   preguntes: () => tria(D.ORDRE, 5).map(g => {
      const ok = [...g].sort((a, b) => a.localeCompare(b, 'ca'));
      const triades = [], banc = $('div', { className: 'fila' }), resposta = $('div', { className: 'fila' }), paraules = barreja(g);
      const pinta = () => {
@@ -142,28 +205,28 @@ const NIVELLS = [
        comprova: () => triades.length < g.length ? null : triades.join() === ok.join(), solucio: ok.join(', ') };
    }) },
  { id: 'noms', ico: '🏷️', nom: 'Noms comuns i propis', ajuda: 'Tria la paraula que completa la frase. Els noms propis comencen amb majúscula!',
-   preguntes: () => tria(NOMS, 6).map(([f, ok, mal]) => {
-     const o = opcions(barreja([ok, mal]));
+   preguntes: () => tria(D.NOMS, 6).map(([f, ok, ...mals]) => {
+     const o = opcions(barreja([ok, ...mals]));
      const tipus = ok[0] === ok[0].toUpperCase() ? 'nom propi' : 'nom comú';
      return { el: $('div', {}, $('p', { className: 'frase', textContent: f }), o.el), intents: 1,
        comprova: () => o.get() === null ? null : o.get() === ok, premi: `«${ok}» és un ${tipus}.`, solucio: `${ok} (${tipus})` };
    }) },
  { id: 'adj', ico: '🎨', nom: 'Els adjectius', ajuda: 'Marca tots els adjectius: les paraules que diuen com és una cosa o una persona.',
-   preguntes: () => tria(ADJ, 5).map(([f, ok]) => {
-     const botons = f.replace(/\.$/, '').split(' ').map(p => $('button', { textContent: p, onclick: e => e.currentTarget.classList.toggle('sel') }));
+   preguntes: () => tria(D.ADJ, 5).map(([f, ok]) => {
+     const botons = f.replace(/[.,]/g, '').replace(/'/g, "' ").split(' ').map(p => $('button', { textContent: p, onclick: e => e.currentTarget.classList.toggle('sel') }));
      return { el: $('div', { className: 'fila' }, botons),
        comprova: () => { const m = botons.filter(b => b.classList.contains('sel')).map(b => b.textContent); return !m.length ? null : m.length === ok.length && ok.every(x => m.includes(x)); },
        solucio: ok.join(' i ') };
    }) },
  { id: 'plural', ico: '👯', nom: 'El plural', ajuda: 'Quin plural està ben escrit?',
-   preguntes: () => tria(PLURALS, 8).map(([sing, ok, mal]) => {
-     const o = opcions(barreja([ok, mal]));
+   preguntes: () => tria(D.PLURALS, 8).map(([sing, ok, ...mals]) => {
+     const o = opcions(barreja([ok, ...mals]));
      return { el: $('div', {}, $('div', { className: 'gran', textContent: 'un/una ' + sing }), $('p', { className: 'frase', textContent: 'molts/moltes…' }), o.el), intents: 1,
        comprova: () => o.get() === null ? null : o.get() === ok, solucio: ok };
    }) },
  { id: 'errors', ico: '🕵️', nom: 'Caça l\'error', ajuda: 'Primer toca la paraula que està malament. Després tria la paraula correcta!',
-   preguntes: () => tria(ERRORS, 6).map(([f, pos, ok, mal]) => {
-     const o = opcions(barreja([ok, mal])), mots = f.replace(/\.$/, '').split(' ');
+   preguntes: () => tria(D.ERRORS, 6).map(([f, pos, ok, ...mals]) => {
+     const o = opcions(barreja([ok, ...mals])), mots = f.replace(/\.$/, '').split(' ');
      const bona = mots.map((m, i) => i === pos ? ok : m).join(' ') + '.';
      const avis = $('p', { className: 'centre', textContent: '🔎 On és l\'error?' });
      let trobat = false, fallada = false;
@@ -179,37 +242,37 @@ const NIVELLS = [
        comprova: () => o.get() === null ? null : o.get() === ok, premi: bona, solucio: bona };
    }) },
  { id: 'comp', ico: '⚖️', nom: 'Comparacions', ajuda: 'Completa la comparació.',
-   preguntes: () => tria(COMPARA, 6).map(([f, ok, mal]) => {
+   preguntes: () => tria(D.COMPARA, 6).map(([f, ok, mal]) => {
      const o = opcions(barreja([ok, ...mal]));
      return { el: $('div', {}, $('p', { className: 'frase', textContent: f }), o.el), comprova: () => o.get() === null ? null : o.get() === ok, solucio: f.replace('…', ' ' + ok) };
    }) },
  { id: 'h', ico: '🤫', nom: 'Amb H o sense?', ajuda: 'La paraula porta H?',
-   preguntes: () => barreja([...tria(HAC.filter(x => x[3]), 5), ...tria(HAC.filter(x => !x[3]), 3)]).map(([ico, abans, despres, h]) => {
+   preguntes: () => barreja([...tria(D.HAC.filter(x => x[3]), 5), ...tria(D.HAC.filter(x => !x[3]), 3)]).map(([ico, abans, despres, h]) => {
      const o = opcions(['H', 'res']);
      return { el: $('div', {}, $('div', { className: 'gran', textContent: ico + '  ' + abans + '_' + despres }), o.el),
        comprova: () => o.get() === null ? null : (o.get() === 'H') === !!h, solucio: abans + (h ? 'h' : '') + despres };
    }) },
  { id: 'comes', ico: '✏️', nom: 'Comes i «i»', ajuda: 'Toca cada requadre per posar-hi una coma (,) o una «i».',
-   preguntes: () => tria(COMES, 5).map(parts => {
-     const buits = parts.slice(1).map(() => $('button', { className: 'buit', textContent: '?', onclick: e => { const b = e.currentTarget; b.textContent = b.textContent === ',' ? 'i' : ','; } }));
-     const ok = buits.map((_, i) => i === buits.length - 1 ? 'i' : ',');
+   preguntes: () => tria(D.COMES, 5).map(frase => {
+     const trossos = frase.split(/(, | i )/), parts = trossos.filter((_, i) => i % 2 === 0), ok = trossos.filter((_, i) => i % 2).map(t => t.trim());
+     const buits = ok.map(() => $('button', { className: 'buit', textContent: '?', onclick: e => { const b = e.currentTarget; b.textContent = b.textContent === ',' ? 'i' : ','; } }));
      return { el: $('p', { className: 'frase' }, parts.map((p, i) => i < buits.length ? [p + ' ', buits[i], ' '] : [p]).flat()),
        comprova: () => buits.some(b => b.textContent === '?') ? null : buits.every((b, i) => b.textContent === ok[i]),
-       solucio: parts.slice(0, -1).join(', ') + ' i ' + parts.at(-1) };
+       solucio: frase };
    }) },
  { id: 'sin', ico: '🔁', nom: 'Sinònims i antònims', ajuda: 'Sinònim: vol dir el mateix. Antònim: vol dir el contrari.',
-   preguntes: () => tria(SINANT, 7).map(([t, p, ok, mal]) => {
+   preguntes: () => tria(D.SINANT, 7).map(([t, p, ok, mal]) => {
      const o = opcions(barreja([ok, ...mal]));
      return { el: $('div', {}, $('p', { className: 'frase', textContent: (t === 'S' ? '🟰 Busca el SINÒNIM de' : '↔️ Busca l\'ANTÒNIM de') }), $('div', { className: 'gran', textContent: p }), o.el),
        comprova: () => o.get() === null ? null : o.get() === ok, solucio: ok };
    }) },
  { id: 'art', ico: '🧩', nom: 'Articles i contraccions', ajuda: 'Tria la peça que completa l\'oració.',
-   preguntes: () => tria(ARTICLES, 7).map(([f, ok, mal]) => {
+   preguntes: () => tria(D.ARTICLES, 7).map(([f, ok, mal]) => {
      const o = opcions(barreja([ok, ...mal]));
-     return { el: $('div', {}, $('p', { className: 'frase', textContent: f }), o.el), comprova: () => o.get() === null ? null : o.get() === ok, solucio: f.replace('___', ok) };
+     return { el: $('div', {}, $('p', { className: 'frase', textContent: f }), o.el), comprova: () => o.get() === null ? null : o.get() === ok, solucio: f.replace(/___ ?/, ok.endsWith("'") ? ok : ok + ' ') };
    }) },
  { id: 'r', ico: '🦁', nom: 'La R forta o suau', ajuda: 'Digues la paraula en veu alta. La R sona forta (com a «roda») o suau (com a «pera»)?',
-   preguntes: () => barreja([...tria(R_FORTA, 5).map(p => [p, 'forta']), ...tria(R_SUAU, 5).map(p => [p, 'suau'])]).map(([p, ok]) => {
+   preguntes: () => barreja([...tria(D.R_FORTA, 5).map(p => [p, 'forta']), ...tria(D.R_SUAU, 5).map(p => [p, 'suau'])]).map(([p, ok]) => {
      const o = opcions(['🦁 forta', '🪶 suau']);
      return { el: $('div', {}, $('div', { className: 'gran', textContent: p }), o.el), comprova: () => o.get() === null ? null : o.get().endsWith(ok), solucio: p + ' → R ' + ok };
    }) }
@@ -217,12 +280,41 @@ const NIVELLS = [
 
 const estrelles = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 
-const PUNTS_MAPA = [[135,800],[310,825],[460,740],[320,660],[150,630],[130,490],[290,450],[455,500],[465,350],[300,300],[190,185]];
+const TEMES = [
+ { nom: "L'illa de les paraules", ico: '🏝️', fons: '#7fd0e8', vora: '#f6dc96', terra: '#8ccf6a', cami: '#d9a866', halo: '#b5e6f4', tresor: [110, 150],
+   punts: [[135,800],[310,825],[460,740],[320,660],[150,630],[130,490],[290,450],[455,500],[465,350],[300,300],[190,185]],
+   forma: 'M175 70C290 25 350 105 450 90S580 170 550 270S600 420 545 500S590 700 535 790S400 915 295 895S110 915 65 825S95 700 55 610S20 450 60 380S45 260 105 210S90 105 175 70Z',
+   extra: '<ellipse cx="300" cy="560" rx="62" ry="30" fill="#7fd0e8" stroke="#f6dc96" stroke-width="7"/><path d="M255 220L350 80L445 220Z" fill="#8d7b6a"/><path d="M318 127L350 80L382 127L364 118L350 132L334 118Z" fill="#fff"/>',
+   deco: '🌴,115,300,60 🌴,520,660,60 🌴,75,730,48 🌳,210,370 🌳,385,420 🌳,230,735 🌲,505,230 🦆,305,570,30 🏠,410,610,44 🦀,505,825,30 ⛵,40,150,48 🐬,560,60,44 🐙,45,915,40 🐠,565,900,34' },
+ { nom: 'El bosc encantat', ico: '🌲', fons: '#3f7d4a', vora: '#2f6139', terra: '#7bb661', cami: '#a9743f', halo: '#4f9159', tresor: [100, 190],
+   punts: [[110,820],[300,795],[485,820],[470,660],[290,640],[110,655],[120,495],[300,470],[480,485],[440,320],[250,270]],
+   forma: 'M30 60Q300 10 570 60V900Q300 935 30 900Z',
+   extra: '<path d="M-5 570Q150 520 290 560T605 555" fill="none" stroke="#6cc3e0" stroke-width="30"/>',
+   deco: '🌲,80,110,70 🌲,180,100,56 🌲,330,120,80 🌲,430,100,60 🌲,520,150,72 🌳,100,330,64 🌳,520,640,56 🍄,205,730,36 🍄,390,745,30 🦊,205,375,46 🦉,330,220,44 🦌,520,390,50 🌳,400,215,60 🌼,60,740,28 🐿️,380,575,34 🏕️,200,900,50' },
+ { nom: 'El desert daurat', ico: '🏜️', fons: '#f3c969', vora: '#e0a94a', terra: '#f7dc8e', cami: '#c98b4a', halo: '#f9e3ac', tresor: [330, 130],
+   punts: [[480,815],[300,830],[120,780],[180,635],[380,660],[480,525],[300,465],[120,420],[150,270],[320,285],[470,175]],
+   forma: 'M30 90Q150 30 300 70T570 70V890Q450 940 300 900T30 890Z',
+   extra: '<circle cx="85" cy="130" r="48" fill="#ffb02e"/><path d="M200 560L270 480L340 560Z" fill="#d99a4e"/><path d="M270 480L340 560H290Z" fill="#b97b36"/>',
+   deco: '🌵,70,610,64 🌵,530,350,70 🌵,230,190,46 🐪,490,665,56 🦂,60,880,34 🐍,310,745,36 🌴,420,420,60 🌵,530,900,50 🦎,230,370,34 🏺,60,330,34' },
+ { nom: 'Les muntanyes de neu', ico: '🏔️', fons: '#a9cbe8', vora: '#c9def0', terra: '#f4f9fd', cami: '#9db4c8', halo: '#dcebf8', tresor: [90, 270],
+   punts: [[90,820],[265,790],[445,825],[480,665],[310,620],[130,645],[110,485],[290,445],[470,430],[365,280],[200,200]],
+   forma: 'M30 330L130 190L200 90L290 200L390 60L480 200L570 130V900Q300 930 30 900Z',
+   extra: '<path d="M390 60L440 133L415 125L395 145L365 120L350 122Z M200 90L240 145L215 138L195 155L175 125Z" fill="#8fb0cc"/><ellipse cx="300" cy="545" rx="80" ry="24" fill="#bfe3f5"/>',
+   deco: '🌲,60,700,56 🌲,540,550,60 🌲,200,380,50 🌲,530,300,50 ⛄,200,720,52 🐧,300,545,34 🦌,380,735,40 ⛷️,420,550,40 ❄️,80,80,36 ❄️,300,70,28 ❄️,520,60,40 🛖,90,900,46 🐻‍❄️,360,900,48' },
+ { nom: "L'aventura a l'espai", ico: '🚀', fons: '#1b1f4a', vora: '#4b3f8f', terra: '#2c2a66', cami: '#8c7ae6', halo: '#2a2d66', tresor: [440, 120],
+   punts: [[100,825],[300,835],[485,785],[500,625],[490,450],[430,270],[260,195],[110,300],[100,480],[220,625],[335,455]],
+   forma: 'M30 40H570V900H30Z',
+   extra: '<ellipse cx="300" cy="360" rx="95" ry="24" fill="none" stroke="#ffd166" stroke-width="8"/><circle cx="300" cy="360" r="42" fill="#ff8c61"/>',
+   deco: '⭐,80,100,30 ⭐,200,80,22 ⭐,545,190,26 ⭐,60,600,22 ⭐,390,560,24 🌍,370,720,70 🌙,80,180,56 🛸,220,520,50 👽,350,600,40 ☄️,545,900,48 🛰️,150,730,44 ✨,390,380,30 🪐,150,120,60' }
+];
 const CURTS = ['Abecedari','Noms','Adjectius','Plural','Errors','Comparacions','La H','Comes i «i»','Sinònims','Articles','La R'];
 let posicio = null, totObert = false, animacio = 0;
-const obert = i => totObert || i === 0 || !!punts[NIVELLS[i].id] || !!punts[NIVELLS[i - 1].id];
-const seguentPendent = () => { const i = NIVELLS.findIndex(n => !punts[n.id]); return i < 0 ? NIVELLS.length - 1 : i; };
-const tram = i => { const [x1, y1] = PUNTS_MAPA[i], [x2, y2] = PUNTS_MAPA[i + 1], dx = x2 - x1, dy = y2 - y1;
+const clau = (i, m = mon) => NIVELLS[i].id + (m ? '@' + m : '');
+const monComplet = m => NIVELLS.every((_, i) => punts[clau(i, m)]);
+const monObert = m => totObert || m === 0 || monComplet(m - 1);
+const obert = i => totObert || i === 0 || !!punts[clau(i)] || !!punts[clau(i - 1)];
+const seguentPendent = () => { const i = NIVELLS.findIndex((_, i) => !punts[clau(i)]); return i < 0 ? NIVELLS.length - 1 : i; };
+const tram = i => { const [x1, y1] = TEMES[mon].punts[i], [x2, y2] = TEMES[mon].punts[i + 1], dx = x2 - x1, dy = y2 - y1;
   const c = i % 2 ? 28 : -28, l = Math.hypot(dx, dy); return `M${x1} ${y1} Q${(x1 + x2) / 2 - dy / l * c} ${(y1 + y2) / 2 + dx / l * c} ${x2} ${y2}`; };
 
 function camina(svg, desti, despres) {
@@ -231,7 +323,7 @@ function camina(svg, desti, despres) {
   const posa = (x, y) => nina.setAttribute('transform', `translate(${x} ${y})`);
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const avanca = () => {
-    if (posicio === desti || quiet) { posicio = desti; posa(...PUNTS_MAPA[desti]); despres?.(); return; }
+    if (posicio === desti || quiet) { posicio = desti; posa(...TEMES[mon].punts[desti]); despres?.(); return; }
     const cami = svg.querySelector('#t' + Math.min(posicio, posicio + pas)), llarg = cami.getTotalLength();
     let inici;
     const quadre = t => {
@@ -246,14 +338,17 @@ function camina(svg, desti, despres) {
   avanca();
 }
 
+function canviaMon(m) { cancelAnimationFrame(animacio); mon = m; D = MONS[m]; posicio = null; mapa(); }
+// En obrir el joc, comença al primer nivell que encara no està complet
+function primerPendent() { const m = TEMES.findIndex((_, m) => !monComplet(m)); return m < 0 ? TEMES.length - 1 : m; }
+
 function mapa() {
-  const total = NIVELLS.reduce((s, n) => s + (punts[n.id] || 0), 0), fet = NIVELLS.every(n => punts[n.id]);
+  const tema = TEMES[mon], total = NIVELLS.reduce((s, _, i) => s + (punts[clau(i)] || 0), 0), fet = monComplet(mon);
   posicio ??= seguentPendent();
   const deco = (e, x, y, mida = 38) => `<text x="${x}" y="${y}" font-size="${mida}" aria-hidden="true">${e}</text>`;
-  const illa = 'M175 70C290 25 350 105 450 90S580 170 550 270S600 420 545 500S590 700 535 790S400 915 295 895S110 915 65 825S95 700 55 610S20 450 60 380S45 260 105 210S90 105 175 70Z';
-  const camins = PUNTS_MAPA.slice(1).map((_, i) => `<path id="t${i}" d="${tram(i)}" fill="none" stroke="#d9a866" stroke-width="22" stroke-linecap="round"/><path d="${tram(i)}" fill="none" stroke="${punts[NIVELLS[i].id] ? '#ff6b5e' : '#fff3d1'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>`).join('');
+  const camins = tema.punts.slice(1).map((_, i) => `<path id="t${i}" d="${tram(i)}" fill="none" stroke="${tema.cami}" stroke-width="22" stroke-linecap="round"/><path d="${tram(i)}" fill="none" stroke="${punts[clau(i)] ? '#ff6b5e' : '#fff3d1'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/>`).join('');
   const nodes = NIVELLS.map((n, i) => {
-    const [x, y] = PUNTS_MAPA[i], lliure = obert(i), st = punts[n.id] || 0;
+    const [x, y] = tema.punts[i], lliure = obert(i), st = punts[clau(i)] || 0;
     return `<g class="node${lliure ? '' : ' tancat'}" data-i="${i}" role="button" tabindex="${lliure ? 0 : -1}" aria-disabled="${!lliure}" aria-label="${n.nom}${lliure ? ', ' + st + ' estrelles' : ', tancat'}">
       <g class="${i === seguentPendent() && !fet ? 'ara' : ''}"><circle cx="${x}" cy="${y}" r="39" fill="${st ? '#ffc933' : lliure ? '#fff' : '#b9c2c9'}" stroke="#1f2a52" stroke-width="5"/>
       <text x="${x}" y="${y + 13}" font-size="36">${lliure ? n.ico : '🔒'}</text></g>
@@ -261,33 +356,40 @@ function mapa() {
       <text x="${x}" y="${y + 62}" font-size="21">${CURTS[i]}</text>${st ? `<text x="${x}" y="${y + 83}" font-size="21" style="fill:#b87d00">${estrelles(st)}</text>` : ''}</g>`;
   }).join('');
   const caixa = $('div');
-  caixa.innerHTML = `<svg class="mapa" viewBox="0 0 600 940" role="group" aria-label="Mapa de l'illa">
-    <path d="${illa}" fill="none" stroke="#b5e6f4" stroke-width="44"/>
-    <path d="${illa}" fill="#8ccf6a" stroke="#f6dc96" stroke-width="24"/>
-    <ellipse cx="300" cy="560" rx="62" ry="30" fill="#7fd0e8" stroke="#f6dc96" stroke-width="7"/>
-    <path d="M255 220L350 80L445 220Z" fill="#8d7b6a"/><path d="M318 127L350 80L382 127L364 118L350 132L334 118Z" fill="#fff"/>
+  caixa.innerHTML = `<svg class="mapa" viewBox="0 0 600 940" style="background:${tema.fons}" role="group" aria-label="Mapa: ${tema.nom}">
+    <path d="${tema.forma}" fill="none" stroke="${tema.halo}" stroke-width="44"/>
+    <path d="${tema.forma}" fill="${tema.terra}" stroke="${tema.vora}" stroke-width="24"/>
+    ${tema.extra}
     ${camins}
-    ${deco('🌴',115,300,60)}${deco('🌴',520,660,60)}${deco('🌴',75,730,48)}${deco('🌳',210,370)}${deco('🌳',252,385)}${deco('🌳',385,420)}${deco('🌳',230,735)}${deco('🌲',140,390)}${deco('🌲',505,230)}${deco('🌼',380,755,26)}${deco('🌺',100,575,28)}${deco('🦆',305,570,30)}${deco('🏠',410,610,44)}${deco('🐚',150,875,26)}${deco('🦀',505,825,30)}${deco('⛵',40,150,48)}${deco('🐬',560,60,44)}${deco('🐙',45,915,40)}${deco('🐠',565,900,34)}
-    ${deco(fet ? '👑' : '💰', 110, 150, 52)}
+    ${tema.deco.split(' ').map(d => { const [e, x, y, mida] = d.split(','); return deco(e, x, y, mida); }).join('')}
+    ${deco(fet ? '👑' : '💰', ...tema.tresor, 52)}
     ${nodes}
     <g id="nina" style="pointer-events:none" aria-hidden="true"><text x="0" y="-30" font-size="52">👧</text></g>
   </svg>`;
   const svg = caixa.firstElementChild;
-  svg.querySelector('#nina').setAttribute('transform', `translate(${PUNTS_MAPA[posicio]})`);
+  svg.querySelector('#nina').setAttribute('transform', `translate(${tema.punts[posicio]})`);
   svg.querySelectorAll('.node').forEach(g => {
     const i = +g.dataset.i;
     g.onclick = () => { if (obert(i)) camina(svg, i, () => juga(NIVELLS[i])); };
     g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.onclick(); } };
   });
+  const pestanyes = $('div', { className: 'fila nivells' }, TEMES.map((t, m) => {
+    const b = $('button', { textContent: (monObert(m) ? t.ico : '🔒') + ' ' + (m + 1), disabled: !monObert(m), className: m === mon ? 'sel' : '', onclick: () => canviaMon(m) });
+    b.setAttribute('aria-label', 'Nivell ' + (m + 1) + ': ' + t.nom); b.setAttribute('aria-pressed', m === mon);
+    return b;
+  }));
   app.replaceChildren(
-    $('h1', { textContent: '🏝️ L\'illa de les paraules' }),
-    $('p', { className: 'sub', textContent: total === NIVELLS.length * 3 ? '🏆 Has aconseguit totes les estrelles! Ets una campiona!' : `Segueix el camí fins al tresor! ⭐ ${total} de ${NIVELLS.length * 3}` }),
+    $('h1', { textContent: tema.ico + ' ' + tema.nom }),
+    pestanyes,
+    $('p', { className: 'sub', textContent: `Nivell ${mon + 1} de 5 · ⭐ ${total} de ${NIVELLS.length * 3}` }),
+    ...(fet && mon < TEMES.length - 1 ? [$('div', { className: 'fila' }, $('button', { className: 'principal', textContent: `🎉 Anar al nivell ${mon + 2} ➡️`, onclick: () => canviaMon(mon + 1) }))] : []),
+    ...(fet && mon === TEMES.length - 1 ? [$('p', { className: 'sub', textContent: '🏆 Has completat tota l\'aventura! Ets una campiona!' })] : []),
     svg,
-    $('div', { className: 'fila' }, $('button', { textContent: totObert ? '🔒 Seguir el camí' : '🔓 Obrir totes les proves', onclick: () => { totObert = !totObert; mapa(); } })));
+    $('div', { className: 'fila' }, $('button', { textContent: totObert ? '🔒 Seguir el camí' : '🔓 Obrir totes les proves', onclick: () => { totObert = !totObert; if (!monObert(mon)) canviaMon(0); else mapa(); } })));
   const nina = svg.querySelector('#nina');
   const desti = seguentPendent();
   // Després de superar una prova, la nena avança fins a la següent
-  if (desti === posicio + 1 && punts[NIVELLS[posicio].id]) camina(svg, desti);
+  if (desti === posicio + 1 && punts[clau(posicio)]) camina(svg, desti);
   nina.scrollIntoView({ block: 'center' });
 }
 
@@ -325,7 +427,8 @@ function juga(nivell) {
   };
   const final = () => {
     const pct = encerts / llista.length, n = pct >= .85 ? 3 : pct >= .6 ? 2 : 1;
-    punts[nivell.id] = Math.max(n, punts[nivell.id] || 0);
+    const k2 = clau(NIVELLS.indexOf(nivell));
+    punts[k2] = Math.max(n, punts[k2] || 0);
     try { localStorage.setItem('illa-paraules', JSON.stringify(punts)); } catch (e) {}
     app.replaceChildren($('div', { className: 'card centre' },
       $('div', { className: 'gran estrelles', textContent: estrelles(n) }),
@@ -335,7 +438,7 @@ function juga(nivell) {
   };
   mostra();
 }
-mapa();
+canviaMon(primerPendent());
 </script>
 </body>
 </html>
